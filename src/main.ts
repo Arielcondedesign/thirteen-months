@@ -4,7 +4,8 @@ import { CALENDAR_VIEW, CalendarView } from './calendar-view';
 import { getDailyNoteDate } from './daily-notes';
 import { formatIfc, getStrings, Strings } from './i18n';
 import { GregorianDate, toIfc } from './ifc';
-import { DEFAULT_SETTINGS, IfcDateSettings, IfcDateSettingTab } from './settings';
+import { IfcDateSettingTab } from './settings';
+import { DEFAULT_SETTINGS, IfcDateSettings, sanitizeSettings } from './settings-data';
 
 const DATE_CLASS = 'ifc-date';
 
@@ -14,7 +15,14 @@ export default class IfcDatePlugin extends Plugin {
 
 	async onload(): Promise<void> {
 		this.strings = getStrings(getLanguage());
-		Object.assign(this.settings, (await this.loadData()) as Partial<IfcDateSettings> | null);
+		try {
+			this.settings = sanitizeSettings(await this.loadData());
+		} catch (error) {
+			// An unreadable data.json must not stop the plugin from loading.
+			console.error(error);
+		}
+		let unloaded = false;
+		this.register(() => (unloaded = true));
 		this.addSettingTab(new IfcDateSettingTab(this.app, this));
 
 		this.addCommand({
@@ -37,10 +45,18 @@ export default class IfcDatePlugin extends Plugin {
 		this.registerInterval(window.setInterval(() => this.forEachCalendar((view) => view.tick()), 15_000));
 
 		const refresh = () => this.refresh();
-		this.registerEvent(this.app.workspace.on('file-open', refresh));
+		this.registerEvent(
+			this.app.workspace.on('file-open', (file) => {
+				const date = file && getDailyNoteDate(this.app, file);
+				if (date) this.forEachCalendar((view) => view.select(date));
+				this.refresh();
+			}),
+		);
 		this.registerEvent(this.app.workspace.on('layout-change', refresh));
 		this.registerEvent(this.app.workspace.on('active-leaf-change', refresh));
 		this.app.workspace.onLayoutReady(() => {
+			// This callback cannot be cancelled if the plugin is disabled during startup.
+			if (unloaded) return;
 			// Registered late: Obsidian fires `create` for every file while loading.
 			this.registerEvent(this.app.vault.on('create', refresh));
 			this.registerEvent(this.app.vault.on('delete', refresh));

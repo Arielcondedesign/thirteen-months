@@ -1,18 +1,5 @@
 import { App, PluginSettingTab, SettingDefinitionItem } from 'obsidian';
-import type { DateFormat } from './i18n';
 import type IfcDatePlugin from './main';
-
-export interface IfcDateSettings {
-	showDate: boolean;
-	format: DateFormat;
-	showProgress: boolean;
-}
-
-export const DEFAULT_SETTINGS: IfcDateSettings = {
-	showDate: true,
-	format: 'long',
-	showProgress: true,
-};
 
 export class IfcDateSettingTab extends PluginSettingTab {
 	constructor(app: App, private readonly ifcPlugin: IfcDatePlugin) {

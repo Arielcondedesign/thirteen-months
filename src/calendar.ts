@@ -31,6 +31,27 @@ export function yearProgress(date: GregorianDate): { day: number; total: number;
 	return { day, total, percent: Math.round((day / total) * 100) };
 }
 
+/** Calendar days from one date to another. Computed in UTC, so DST cannot shift it. */
+export function daysBetween(from: GregorianDate, to: GregorianDate): number {
+	return (toTime(to) - toTime(from)) / MS_PER_DAY;
+}
+
+/** Everything the panel header says about the selected day (today if none). */
+export function summarize(now: GregorianDate, selected: GregorianDate | null) {
+	const date = selected ?? now;
+	const progress = yearProgress(date);
+	const current = yearProgress(now);
+	return {
+		date,
+		...progress,
+		/** Days from today: negative in the past. */
+		distance: daysBetween(now, date),
+		/** Exact positions in the bar, from 0 to 100. Today is only marked in its own year. */
+		fill: (progress.day / progress.total) * 100,
+		todayMark: now.year === date.year ? (current.day / current.total) * 100 : null,
+	};
+}
+
 /** The month a date is listed under: Leap Day goes with June, Year Day with December. */
 export function monthOf(date: IfcDate): IfcMonth {
 	if (date.kind === 'day') return { year: date.year, month: date.month };
@@ -84,11 +105,21 @@ export function today(): GregorianDate {
 }
 
 /**
- * The month to show after the day changes: a panel that was on the current
- * month follows it, one the user browsed elsewhere stays put.
+ * The panel after the day changes: one that was on today follows it, one the
+ * user browsed or selected elsewhere stays put.
  */
-export function followToday(shown: IfcMonth, before: GregorianDate, after: GregorianDate): IfcMonth {
+export function followToday(
+	shown: IfcMonth,
+	selected: GregorianDate | null,
+	before: GregorianDate,
+	after: GregorianDate,
+): { shown: IfcMonth; selected: GregorianDate | null } {
+	const wasSelected = selected !== null && dayKey(selected) === dayKey(before);
+	if (selected !== null && !wasSelected) return { shown, selected };
 	const previous = monthOf(toIfc(before));
 	const wasCurrent = shown.year === previous.year && shown.month === previous.month;
-	return wasCurrent ? monthOf(toIfc(after)) : shown;
+	return {
+		shown: wasCurrent ? monthOf(toIfc(after)) : shown,
+		selected: wasSelected ? after : null,
+	};
 }

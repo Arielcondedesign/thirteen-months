@@ -3,7 +3,7 @@
 Minor choices made while building 0.1.0.
 
 - **Name and ID:** "IFC Date" / `ifc-date`. No plugin in the community list used it or covered this calendar (checked 2026-12-25).
-- **Author:** "IFC Date contributors" in `manifest.json` and `LICENSE`. Put your own name there before publishing.
+- **Author:** Ariel Conde; MIT license.
 - **`minAppVersion` 1.13.0:** allows using only the current declarative settings API, without a second settings screen for older versions.
 - **`IFC:` label:** added to the displayed and inserted date, so it cannot be mistaken for a Gregorian date.
 - **Short format:** abbreviated month name, not numbers (`2026-12-23` would look Gregorian). No weekday.
@@ -27,3 +27,19 @@ Minor choices made while building 0.1.0.
 - **Opening a day:** uses the current main tab; on mobile the side panel closes.
 - **Sidebar:** the panel opens on the right. Ribbon icon `calendar-range`, to differ from the core Daily notes icon.
 - **Confirmation dialog:** "Cancel" comes first and has the focus, so a stray Enter creates nothing.
+
+## 0.2.1
+
+- **No confirmation dialog:** "Create note", double click and Enter create directly.
+- **Space vs Enter:** Space selects, like a click; Enter opens or creates. Arrows still only move focus.
+- **Midnight:** a selection on today moves to the new day; any other selection stays.
+- **Opening a note** that is not a daily note keeps the current selection.
+- **Bar:** fill and today's line use the exact fraction; the number beside it is rounded.
+- **Tooltip:** shows only the percentage. The full description of each day remains its accessible name.
+- **Daily notes disabled:** a short explanation replaces the button.
+
+## Security review
+
+- **Note paths:** `..`, `.` and hidden segments are refused by the plugin, although Obsidian already blocks paths outside the vault. A daily notes folder inside a hidden folder is therefore not supported.
+- **Release workflow:** split so that the job that runs npm code cannot write; all actions pinned to a commit.
+- **Development dependency warnings:** left as they are; the only fix offered is a major downgrade of the lint plugin.

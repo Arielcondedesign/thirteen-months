@@ -1,5 +1,5 @@
 import { App, moment, normalizePath, TFile } from 'obsidian';
-import { dailyNoteName } from './daily-path';
+import { dailyNoteName, isSafeNotePath } from './daily-path';
 import type { GregorianDate } from './ifc';
 import { fillTemplate } from './template';
 
@@ -32,22 +32,36 @@ export interface DailyNotesConfig {
 	template: string;
 }
 
-function internalOptions(app: App, id: string) {
-	const plugin = (app as AppWithInternalPlugins).internalPlugins?.getPluginById?.(id);
-	return plugin?.enabled ? (plugin.instance?.options ?? {}) : null;
+/** The options of an enabled core plugin, keeping only the text values. */
+function internalOptions(app: App, id: string): Record<string, string | undefined> | null {
+	try {
+		const plugin = (app as AppWithInternalPlugins).internalPlugins?.getPluginById?.(id);
+		if (!plugin?.enabled) return null;
+		const entries = Object.entries(plugin.instance?.options ?? {});
+		return Object.fromEntries(entries.filter(([, value]) => typeof value === 'string'));
+	} catch (error) {
+		// The internal API changed: behave as if the plugin were disabled.
+		console.error(error);
+		return null;
+	}
 }
 
-/** The Daily notes settings, or `null` if that core plugin is disabled. */
+/** The Daily notes settings, or `null` if they are not available. */
 export function getDailyNotesConfig(app: App): DailyNotesConfig | null {
 	const options = internalOptions(app, 'daily-notes');
 	if (!options) return null;
 	const folder = options.folder?.trim();
-	return {
-		format: options.format || 'YYYY-MM-DD',
-		// Without a folder, Obsidian uses the default location for new notes.
-		folder: folder ? normalizePath(folder) : app.fileManager.getNewFileParent('').path,
-		template: options.template?.trim() ?? '',
-	};
+	try {
+		return {
+			format: options.format || 'YYYY-MM-DD',
+			// Without a folder, Obsidian uses the default location for new notes.
+			folder: folder ? normalizePath(folder) : app.fileManager.getNewFileParent('').path,
+			template: options.template?.trim() ?? '',
+		};
+	} catch (error) {
+		console.error(error);
+		return null;
+	}
 }
 
 /** The date of a daily note, or `null` if the file is not one. */
@@ -58,7 +72,8 @@ export function getDailyNoteDate(app: App, file: TFile): GregorianDate | null {
 	if (name === null) return null;
 
 	const date = moment(name, config.format, true);
-	if (!date.isValid()) return null;
+	// Years outside this range cannot be converted.
+	if (!date.isValid() || date.year() < 1 || date.year() > 9999) return null;
 	return { year: date.year(), month: date.month() + 1, day: date.date() };
 }
 
@@ -66,13 +81,35 @@ function toMoment({ year, month, day }: GregorianDate) {
 	return moment({ year, month: month - 1, date: day });
 }
 
-export function dailyNotePath(config: DailyNotesConfig, date: GregorianDate): string {
-	return normalizePath(`${config.folder}/${toMoment(date).format(config.format).trim()}.md`);
+/** Where the daily note of a date goes, or `null` if the settings give an unsafe path. */
+export function dailyNotePath(config: DailyNotesConfig, date: GregorianDate): string | null {
+	const name = toMoment(date).format(config.format).trim();
+	const path = normalizePath(`${config.folder}/${name}.md`);
+	return isSafeNotePath(path) ? path : null;
 }
 
-/** Creates a daily note from the configured template. `{{date}}` is the note's date. */
-export async function createDailyNote(app: App, config: DailyNotesConfig, date: GregorianDate): Promise<TFile> {
+/** Notes being created, so that repeated requests create each one only once. */
+const pending = new Map<string, Promise<TFile>>();
+
+/**
+ * Returns the daily note of a date, creating it from the configured template if
+ * it does not exist. An existing note is never written to.
+ */
+export function createDailyNote(app: App, config: DailyNotesConfig, date: GregorianDate): Promise<TFile> {
 	const path = dailyNotePath(config, date);
+	if (path === null) return Promise.reject(new Error('Unsafe daily note path'));
+	let creation = pending.get(path);
+	if (!creation) {
+		creation = writeNote(app, config, date, path).finally(() => pending.delete(path));
+		pending.set(path, creation);
+	}
+	return creation;
+}
+
+/** `{{date}}` in the template is the note's date. */
+async function writeNote(app: App, config: DailyNotesConfig, date: GregorianDate, path: string): Promise<TFile> {
+	const existing = app.vault.getFileByPath(path);
+	if (existing) return existing;
 	let content = '';
 	if (config.template) {
 		const template = app.metadataCache.getFirstLinkpathDest(normalizePath(config.template), '');
@@ -92,7 +129,20 @@ export async function createDailyNote(app: App, config: DailyNotesConfig, date: 
 	const parts = path.split('/').slice(0, -1);
 	for (let depth = 1; depth <= parts.length; depth++) {
 		const folder = parts.slice(0, depth).join('/');
-		if (!app.vault.getFolderByPath(folder)) await app.vault.createFolder(folder);
+		if (app.vault.getFolderByPath(folder)) continue;
+		try {
+			await app.vault.createFolder(folder);
+		} catch (error) {
+			// Someone else may have created it meanwhile.
+			if (!app.vault.getFolderByPath(folder)) throw error;
+		}
 	}
-	return app.vault.create(path, content);
+	try {
+		// `create` refuses to overwrite.
+		return await app.vault.create(path, content);
+	} catch (error) {
+		const created = app.vault.getFileByPath(path);
+		if (created) return created;
+		throw error;
+	}
 }

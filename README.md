@@ -1,12 +1,30 @@
 # IFC Date
 
-An [Obsidian](https://obsidian.md) plugin that shows the date in the **International Fixed Calendar** (IFC), the 13-month calendar that Kodak used internally for decades.
+The International Fixed Calendar (IFC) splits the year into 13 months of 28 days, adding a month called **Sol** between June and July, so that every month starts on a Sunday and ends on a Saturday. One day (two in leap years) sits outside the weeks; Kodak used this calendar internally for decades.
+
+**IFC Date** is an [Obsidian](https://obsidian.md) plugin that shows that calendar in a side panel and in your daily notes.
 
 ![The calendar panel next to a daily note, light theme](docs/screenshots/light.jpg)
 
+> [!WARNING]
+> **This is a beta.** Things may change or break. Please [report bugs and ideas in GitHub Issues](https://github.com/Arielcondedesign/thirteen-months/issues). Include your Obsidian version, your operating system or device, your Daily notes date format, and the steps to reproduce the problem.
+
+## Install with BRAT
+
+The plugin is not in the official community directory yet. [BRAT](https://github.com/TfTHacker/obsidian42-brat) installs it from GitHub and keeps it up to date. You need Obsidian 1.13.0 or later.
+
+1. In Obsidian, open **Settings → Community plugins** and turn community plugins on.
+2. Select **Browse**, search for **BRAT**, then **Install** and **Enable** it.
+3. Open the command palette (Ctrl+P, or Cmd+P on macOS) and run **BRAT: Plugins: Add a beta plugin for testing**.
+4. Paste `https://github.com/Arielcondedesign/thirteen-months`, choose **Latest version** and select **Add plugin**.
+5. In **Settings → Community plugins**, check that **IFC Date** is enabled.
+6. For daily note features, enable **Daily notes** in **Settings → Core plugins**.
+
+To install by hand instead, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/Arielcondedesign/thirteen-months/releases/latest) into `<your vault>/.obsidian/plugins/ifc-date/`, then enable **IFC Date**.
+
 ## Features
 
-- **Calendar panel:** today's IFC and Gregorian dates, the progress of the year, and a month grid. Open it with the ribbon icon or the command **Open calendar**.
+- **Calendar panel:** the IFC and Gregorian dates of the selected day, how far it is from today, its place in the year, and a month grid. Open it with the ribbon icon or the command **Open calendar**.
 - **Daily notes:** shows the IFC date and the percentage of the year under the title. Click the line to open the calendar on that date. Your files are never modified.
 - **Command "Insert date":** inserts the IFC date at the cursor. In a daily note it uses the note's date; anywhere else, today's.
 - **Settings:** show or hide the line under the title, show or hide the percentage, and choose a long or short format.
@@ -18,7 +36,11 @@ An [Obsidian](https://obsidian.md) plugin that shows the date in the **Internati
 - Each cell shows the IFC day in large type and the Gregorian day below it.
 - **Today** has an outline, the **selected** day a solid fill, and days **with a daily note** a dot.
 - **Year Day** (December) and **Leap Day** (June) have their own full-width row below the weeks.
-- Click a day to open its daily note. If there is none, you are asked before it is created.
+- Click a day to select it: the header shows that day. Nothing is opened or created.
+- **Open note** / **Create note** under the header, a double click or Enter open the day's note, creating it if needed.
+- Opening a daily note selects its day. **Today** goes back to today.
+- In the progress bar, the fill is the selected day and the thin vertical line is today (same year only).
+- Hover or focus a day to see its percentage of the year.
 - The panel moves on by itself at midnight.
 
 | Keys | Action |
@@ -26,7 +48,8 @@ An [Obsidian](https://obsidian.md) plugin that shows the date in the **Internati
 | Arrows | Move by day or week |
 | Home / End | Start or end of the week |
 | Page Up / Page Down | Previous or next month |
-| Enter / Space | Open the day's note |
+| Space | Select the day |
+| Enter | Open or create the day's note |
 
 The percentage is the day of the year divided by the days in the year, rounded, so it already reads 100% on 30 December.
 
@@ -62,10 +85,6 @@ Obsidian has no public API for these settings, so the plugin reads an internal o
 Notes created from the calendar use your template, and `{{date}}`, `{{time}}` and `{{title}}` are filled in. `{{date}}` is the date of the note, not the day you create it. Missing folders are created.
 
 If you change the Daily notes settings, switch to another note to refresh the display. Daily notes created by other plugins with their own settings (such as Periodic Notes) are not detected.
-
-## Installation
-
-Requires Obsidian 1.13.0 or later. To install manually, copy `main.js`, `manifest.json` and `styles.css` to `<your vault>/.obsidian/plugins/ifc-date/`, then enable **IFC Date** under **Settings → Community plugins**.
 
 ## Development
 

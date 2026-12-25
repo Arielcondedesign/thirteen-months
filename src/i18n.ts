@@ -36,12 +36,13 @@ export interface Strings {
 	today: string;
 	hasNote: string;
 	yearProgress: string;
-	createTitle: string;
-	createBody: (name: string) => string;
-	create: string;
-	cancel: string;
+	openNote: string;
+	createNote: string;
+	/** Distance from today in calendar days: negative in the past. */
+	relativeDay: (days: number) => string;
 	dailyNotesDisabled: string;
 	createFailed: string;
+	invalidDailyNotes: string;
 }
 
 const en: Strings = {
@@ -76,12 +77,17 @@ const en: Strings = {
 	today: 'Today',
 	hasNote: 'has a daily note',
 	yearProgress: 'Year progress',
-	createTitle: 'Create daily note?',
-	createBody: (name) => `${name} does not exist yet.`,
-	create: 'Create',
-	cancel: 'Cancel',
+	openNote: 'Open note',
+	createNote: 'Create note',
+	relativeDay: (days) => {
+		if (days === 0) return 'today';
+		if (days === 1) return 'tomorrow';
+		if (days === -1) return 'yesterday';
+		return days > 0 ? `in ${days} days` : `${-days} days ago`;
+	},
 	dailyNotesDisabled: 'Enable the Daily notes core plugin to open notes from the calendar.',
 	createFailed: 'The daily note could not be created.',
+	invalidDailyNotes: 'The Daily notes folder or date format points to a place notes cannot be saved.',
 };
 
 const ca: Strings = {
@@ -116,12 +122,17 @@ const ca: Strings = {
 	today: 'Avui',
 	hasNote: 'té nota diària',
 	yearProgress: "Progrés de l'any",
-	createTitle: 'Vols crear la nota diària?',
-	createBody: (name) => `${name} encara no existeix.`,
-	create: 'Crea',
-	cancel: 'Cancel·la',
+	openNote: 'Obre la nota',
+	createNote: 'Crea la nota',
+	relativeDay: (days) => {
+		if (days === 0) return 'avui';
+		if (days === 1) return 'demà';
+		if (days === -1) return 'ahir';
+		return days > 0 ? `d'aquí a ${days} dies` : `fa ${-days} dies`;
+	},
 	dailyNotesDisabled: 'Activa el connector principal Notes diàries per obrir notes des del calendari.',
 	createFailed: "No s'ha pogut crear la nota diària.",
+	invalidDailyNotes: 'La carpeta o el format de data de Notes diàries apunta a un lloc on no es poden desar notes.',
 };
 
 const es: Strings = {
@@ -156,12 +167,17 @@ const es: Strings = {
 	today: 'Hoy',
 	hasNote: 'tiene nota diaria',
 	yearProgress: 'Progreso del año',
-	createTitle: '¿Crear la nota diaria?',
-	createBody: (name) => `${name} todavía no existe.`,
-	create: 'Crear',
-	cancel: 'Cancelar',
+	openNote: 'Abrir la nota',
+	createNote: 'Crear la nota',
+	relativeDay: (days) => {
+		if (days === 0) return 'hoy';
+		if (days === 1) return 'mañana';
+		if (days === -1) return 'ayer';
+		return days > 0 ? `dentro de ${days} días` : `hace ${-days} días`;
+	},
 	dailyNotesDisabled: 'Activa el complemento principal Notas diarias para abrir notas desde el calendario.',
 	createFailed: 'No se ha podido crear la nota diaria.',
+	invalidDailyNotes: 'La carpeta o el formato de fecha de Notas diarias apunta a un lugar donde no se pueden guardar notas.',
 };
 
 /** Strings for an Obsidian language code, falling back to English. */
