@@ -1,0 +1,9 @@
+{
+	"id": "ifc-date",
+	"name": "IFC Date",
+	"version": "0.1.0",
+	"minAppVersion": "1.13.0",
+	"description": "Show the date in the 13-month International Fixed Calendar in daily notes, and insert it anywhere.",
+	"author": "IFC Date contributors",
+	"isDesktopOnly": false
+}
