@@ -5,11 +5,13 @@ import type IfcDatePlugin from './main';
 export interface IfcDateSettings {
 	showDate: boolean;
 	format: DateFormat;
+	showProgress: boolean;
 }
 
 export const DEFAULT_SETTINGS: IfcDateSettings = {
 	showDate: true,
 	format: 'long',
+	showProgress: true,
 };
 
 export class IfcDateSettingTab extends PluginSettingTab {
@@ -24,6 +26,11 @@ export class IfcDateSettingTab extends PluginSettingTab {
 				name: strings.showDateName,
 				desc: strings.showDateDesc,
 				control: { type: 'toggle', key: 'showDate' },
+			},
+			{
+				name: strings.showProgressName,
+				desc: strings.showProgressDesc,
+				control: { type: 'toggle', key: 'showProgress' },
 			},
 			{
 				name: strings.formatName,

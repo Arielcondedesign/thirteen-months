@@ -18,6 +18,30 @@ export interface Strings {
 	formatDesc: string;
 	formatLong: string;
 	formatShort: string;
+	showProgressName: string;
+	showProgressDesc: string;
+	shortWeekdays: string[];
+	/** A full date without weekday, for either calendar. */
+	fullDate: (day: number, month: string, year: number) => string;
+	dayMonth: (day: number, shortMonth: string) => string;
+	percent: (value: number) => string;
+	ofYear: (percent: string) => string;
+	dayOfTotal: (day: number, total: number) => string;
+	gregorian: (date: string) => string;
+	openCalendar: string;
+	openCalendarCommand: string;
+	panelTitle: string;
+	previousMonth: string;
+	nextMonth: string;
+	today: string;
+	hasNote: string;
+	yearProgress: string;
+	createTitle: string;
+	createBody: (name: string) => string;
+	create: string;
+	cancel: string;
+	dailyNotesDisabled: string;
+	createFailed: string;
 }
 
 const en: Strings = {
@@ -35,6 +59,29 @@ const en: Strings = {
 	formatDesc: 'Used for the date under the title and for inserted dates.',
 	formatLong: 'Long',
 	formatShort: 'Short',
+	showProgressName: 'Show year progress',
+	showProgressDesc: 'Adds the percentage of the year to the line under the title.',
+	shortWeekdays: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+	fullDate: (day, month, year) => `${month} ${day}, ${year}`,
+	dayMonth: (day, month) => `${month} ${day}`,
+	percent: (value) => `${value}%`,
+	ofYear: (percent) => `${percent} of the year`,
+	dayOfTotal: (day, total) => `day ${day} of ${total}`,
+	gregorian: (date) => `Gregorian: ${date}`,
+	openCalendar: 'Open the calendar',
+	openCalendarCommand: 'Open calendar',
+	panelTitle: 'IFC calendar',
+	previousMonth: 'Previous month',
+	nextMonth: 'Next month',
+	today: 'Today',
+	hasNote: 'has a daily note',
+	yearProgress: 'Year progress',
+	createTitle: 'Create daily note?',
+	createBody: (name) => `${name} does not exist yet.`,
+	create: 'Create',
+	cancel: 'Cancel',
+	dailyNotesDisabled: 'Enable the Daily notes core plugin to open notes from the calendar.',
+	createFailed: 'The daily note could not be created.',
 };
 
 const ca: Strings = {
@@ -52,6 +99,29 @@ const ca: Strings = {
 	formatDesc: 'S’aplica a la data de sota el títol i a les dates inserides.',
 	formatLong: 'Llarg',
 	formatShort: 'Curt',
+	showProgressName: "Mostra el progrés de l'any",
+	showProgressDesc: "Afegeix el percentatge de l'any a la línia de sota el títol.",
+	shortWeekdays: ['dg', 'dl', 'dt', 'dc', 'dj', 'dv', 'ds'],
+	fullDate: (day, month, year) => `${day} ${/^[ao]/.test(month) ? "d'" : 'de '}${month} de ${year}`,
+	dayMonth: (day, month) => `${day} ${month}`,
+	percent: (value) => `${value} %`,
+	ofYear: (percent) => `${percent} de l'any`,
+	dayOfTotal: (day, total) => `dia ${day} de ${total}`,
+	gregorian: (date) => `Gregorià: ${date}`,
+	openCalendar: 'Obre el calendari',
+	openCalendarCommand: 'Obre el calendari',
+	panelTitle: 'Calendari IFC',
+	previousMonth: 'Mes anterior',
+	nextMonth: 'Mes següent',
+	today: 'Avui',
+	hasNote: 'té nota diària',
+	yearProgress: "Progrés de l'any",
+	createTitle: 'Vols crear la nota diària?',
+	createBody: (name) => `${name} encara no existeix.`,
+	create: 'Crea',
+	cancel: 'Cancel·la',
+	dailyNotesDisabled: 'Activa el connector principal Notes diàries per obrir notes des del calendari.',
+	createFailed: "No s'ha pogut crear la nota diària.",
 };
 
 const es: Strings = {
@@ -69,6 +139,29 @@ const es: Strings = {
 	formatDesc: 'Se aplica a la fecha bajo el título y a las fechas insertadas.',
 	formatLong: 'Largo',
 	formatShort: 'Corto',
+	showProgressName: 'Mostrar el progreso del año',
+	showProgressDesc: 'Añade el porcentaje del año a la línea bajo el título.',
+	shortWeekdays: ['do', 'lu', 'ma', 'mi', 'ju', 'vi', 'sá'],
+	fullDate: (day, month, year) => `${day} de ${month} de ${year}`,
+	dayMonth: (day, month) => `${day} ${month}`,
+	percent: (value) => `${value} %`,
+	ofYear: (percent) => `${percent} del año`,
+	dayOfTotal: (day, total) => `día ${day} de ${total}`,
+	gregorian: (date) => `Gregoriano: ${date}`,
+	openCalendar: 'Abrir el calendario',
+	openCalendarCommand: 'Abrir el calendario',
+	panelTitle: 'Calendario IFC',
+	previousMonth: 'Mes anterior',
+	nextMonth: 'Mes siguiente',
+	today: 'Hoy',
+	hasNote: 'tiene nota diaria',
+	yearProgress: 'Progreso del año',
+	createTitle: '¿Crear la nota diaria?',
+	createBody: (name) => `${name} todavía no existe.`,
+	create: 'Crear',
+	cancel: 'Cancelar',
+	dailyNotesDisabled: 'Activa el complemento principal Notas diarias para abrir notas desde el calendario.',
+	createFailed: 'No se ha podido crear la nota diaria.',
 };
 
 /** Strings for an Obsidian language code, falling back to English. */
