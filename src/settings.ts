@@ -28,6 +28,25 @@ export class IfcDateSettingTab extends PluginSettingTab {
 					options: { long: strings.formatLong, short: strings.formatShort },
 				},
 			},
+			{
+				name: strings.showGregorianName,
+				desc: strings.showGregorianDesc,
+				control: { type: 'toggle', key: 'showGregorian' },
+			},
+			{
+				name: strings.showMoonName,
+				desc: strings.showMoonDesc,
+				control: { type: 'toggle', key: 'showMoon' },
+			},
+			{
+				name: strings.hemisphereName,
+				desc: strings.hemisphereDesc,
+				control: {
+					type: 'dropdown',
+					key: 'hemisphere',
+					options: { north: strings.north, south: strings.south },
+				},
+			},
 		];
 	}
 

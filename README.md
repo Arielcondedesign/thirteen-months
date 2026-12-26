@@ -27,13 +27,14 @@ To install by hand instead, download `main.js`, `manifest.json` and `styles.css`
 - **Calendar panel:** the IFC and Gregorian dates of the selected day, how far it is from today, its place in the year, and a month grid. Open it with the ribbon icon or the command **Open calendar**.
 - **Daily notes:** shows the IFC date and the percentage of the year under the title. Click the line to open the calendar on that date. Your files are never modified.
 - **Command "Insert date":** inserts the IFC date at the cursor. In a daily note it uses the note's date; anywhere else, today's.
-- **Settings:** show or hide the line under the title, show or hide the percentage, and choose a long or short format.
+- **Moon phases** (optional, off by default): see below.
+- **Settings:** show or hide the line under the title, show or hide the percentage, choose a long or short format, show Gregorian days in the month grid (off by default), turn moon phases on and pick your hemisphere.
 - **Languages:** English (default), Catalan and Spanish, following Obsidian's language.
 - Works on desktop and mobile. No network access, no telemetry, no runtime dependencies.
 
 ## Calendar panel
 
-- Each cell shows the IFC day in large type and the Gregorian day below it.
+- Each cell shows the IFC day. Turn on **Show Gregorian days** in the settings to add the Gregorian day in small type below it, as in the screenshots.
 - **Today** has an outline, the **selected** day a solid fill, and days **with a daily note** a dot.
 - **Year Day** (December) and **Leap Day** (June) have their own full-width row below the weeks.
 - Click a day to select it: the header shows that day. Nothing is opened or created.
@@ -63,6 +64,15 @@ The percentage is the day of the year divided by the days in the year, rounded, 
 | Short  | `IFC: Dec 23, 2026`                  |
 
 The `IFC:` label is there so the date is not mistaken for a Gregorian one.
+
+## Moon phases
+
+Turn on **Show moon phases** in the plugin settings.
+
+- The header names the phase of the selected day, with an icon.
+- The grid marks only the days of the new moon, first quarter, full moon and last quarter. A 28-day month is shorter than the lunar cycle (about 29.5 days), so they move a little later each month.
+- The lit part of the icon is the light one, in both light and dark themes. **Hemisphere** flips it for the southern half of the world.
+- Phases are calculated on your device (Jean Meeus, *Astronomical Algorithms*), with no network access. A phase belongs to the day it happens in your device's time zone, so another calendar may show it a day earlier or later. Far from the present era the results are only approximate.
 
 ## The calendar
 

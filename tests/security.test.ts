@@ -139,8 +139,13 @@ describe('broken or changed settings', () => {
 		expect(sanitizeSettings(data)).toEqual(DEFAULT_SETTINGS);
 	});
 
+	it('hides Gregorian days for data saved before the setting existed', () => {
+		const saved = { showDate: true, format: 'long', showProgress: true, showMoon: true, hemisphere: 'north' };
+		expect(sanitizeSettings(saved)).toEqual({ ...saved, showGregorian: false });
+	});
+
 	it('keeps valid saved data', () => {
-		const saved = { showDate: false, format: 'short', showProgress: false };
+		const saved = { showDate: false, format: 'short', showProgress: false, showGregorian: true, showMoon: true, hemisphere: 'south' };
 		expect(sanitizeSettings(saved)).toEqual(saved);
 	});
 });

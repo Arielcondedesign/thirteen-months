@@ -43,3 +43,14 @@ Minor choices made while building 0.1.0.
 - **Note paths:** `..`, `.` and hidden segments are refused by the plugin, although Obsidian already blocks paths outside the vault. A daily notes folder inside a hidden folder is therefore not supported.
 - **Release workflow:** split so that the job that runs npm code cannot write; all actions pinned to a commit.
 - **Development dependency warnings:** left as they are; the only fix offered is a major downgrade of the lint plugin.
+
+## 0.3.0
+
+- **Moon phases:** off by default, so the calendar stays as it was.
+- **Method:** Meeus chapter 49, written in the plugin, no dependency. Checked against 346 US Naval Observatory phases (1950-2050): at most 1.22 minutes apart. The average lunar cycle would be simpler but can be a day wrong.
+- **Clock correction (delta T):** a constant 69 seconds from 1900 to 2100, a rough parabola outside. It only matters for a phase within a minute or so of midnight.
+- **Which day:** the local day in which the instant falls. The other days are named after the stretch between two main phases.
+- **Grid:** only the four main phases, beside the note dot, to stay readable at 250 px.
+- **Icon:** drawn in SVG, not emoji, which vary by system and use colour. The lit part is always lighter than the shadow.
+- **Hemisphere:** a setting, northern by default; the plugin does not ask for your location.
+- **Gregorian days in the grid:** now a setting, off by default, also for existing installations: two numbers per cell were hard to read. The header, the month's range, Year Day and Leap Day keep their Gregorian dates, and so does each day's accessible name. Rows get shorter when the days are hidden.

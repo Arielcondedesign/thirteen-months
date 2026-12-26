@@ -217,6 +217,11 @@ button.ifc-date:hover {
 	transition: background-color 120ms ease;
 }
 
+/* Without Gregorian days, the weeks close the gap they leave. */
+.ifc-panel .is-compact .ifc-week button.ifc-day {
+	min-height: 2.5rem;
+}
+
 .ifc-panel button.ifc-day:hover {
 	background: var(--background-modifier-hover);
 }
@@ -241,6 +246,78 @@ button.ifc-date:hover {
 
 .ifc-dot.is-empty {
 	visibility: hidden;
+}
+
+.ifc-moon {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-block-start: var(--size-4-2);
+	color: var(--text-normal);
+	font-size: var(--font-ui-medium);
+}
+
+/* Centre the icon on the letters themselves, whatever the font's line spacing. */
+.ifc-moon span {
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+.ifc-marks {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: var(--size-2-2);
+	height: 0.625rem;
+	margin-block-start: var(--size-2-1);
+}
+
+.ifc-marks .ifc-dot {
+	margin: 0;
+}
+
+/* A lone moon sits in the middle of the cell. */
+.ifc-marks .ifc-dot.is-empty {
+	display: none;
+}
+
+.ifc-moon-icon {
+	flex: none;
+	width: 0.625rem;
+	height: 0.625rem;
+	overflow: visible;
+}
+
+.ifc-moon .ifc-moon-icon {
+	width: 1rem;
+	height: 1rem;
+}
+
+.ifc-moon-disc {
+	fill: transparent;
+	stroke: currentColor;
+	stroke-width: 2;
+}
+
+.ifc-moon-lit {
+	fill: currentColor;
+}
+
+/* The lit part is always the lighter one: on a light background, ink the shadow. */
+.theme-light .ifc-moon-disc {
+	fill: currentColor;
+}
+
+.theme-light .ifc-moon-lit {
+	fill: var(--background-primary);
+}
+
+.theme-light .ifc-day.is-selected .ifc-moon-disc {
+	fill: transparent;
+}
+
+.theme-light .ifc-day.is-selected .ifc-moon-lit {
+	fill: currentColor;
 }
 
 /* Today: outline. Selected: solid fill. Both are visible without colour. */
@@ -283,6 +360,10 @@ button.ifc-date:focus-visible {
 
 .is-mobile .ifc-panel button.ifc-day {
 	min-height: 3.5rem;
+}
+
+.is-mobile .ifc-panel .is-compact .ifc-week button.ifc-day {
+	min-height: 2.75rem;
 }
 
 .is-mobile .ifc-buttons button.clickable-icon {

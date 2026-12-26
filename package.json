@@ -1,6 +1,6 @@
 {
 	"name": "ifc-date",
-	"version": "0.2.1",
+	"version": "0.3.0",
 	"description": "Show the International Fixed Calendar (13 months) date in Obsidian.",
 	"main": "main.js",
 	"type": "module",

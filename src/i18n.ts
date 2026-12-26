@@ -43,6 +43,16 @@ export interface Strings {
 	dailyNotesDisabled: string;
 	createFailed: string;
 	invalidDailyNotes: string;
+	/** Eight names, from new moon to waning crescent. */
+	moonPhases: string[];
+	showGregorianName: string;
+	showGregorianDesc: string;
+	showMoonName: string;
+	showMoonDesc: string;
+	hemisphereName: string;
+	hemisphereDesc: string;
+	north: string;
+	south: string;
 }
 
 const en: Strings = {
@@ -88,6 +98,15 @@ const en: Strings = {
 	dailyNotesDisabled: 'Enable the Daily notes core plugin to open notes from the calendar.',
 	createFailed: 'The daily note could not be created.',
 	invalidDailyNotes: 'The Daily notes folder or date format points to a place notes cannot be saved.',
+	moonPhases: ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'],
+	showGregorianName: 'Show Gregorian days',
+	showGregorianDesc: 'In the calendar panel: the Gregorian day in small type below each day.',
+	showMoonName: 'Show moon phases',
+	showMoonDesc: 'In the calendar panel: the phase of the selected day, and the four main phases on their days. Calculated on your device.',
+	hemisphereName: 'Hemisphere',
+	hemisphereDesc: 'Draws the moon the way you see it.',
+	north: 'Northern',
+	south: 'Southern',
 };
 
 const ca: Strings = {
@@ -133,6 +152,15 @@ const ca: Strings = {
 	dailyNotesDisabled: 'Activa el connector principal Notes diàries per obrir notes des del calendari.',
 	createFailed: "No s'ha pogut crear la nota diària.",
 	invalidDailyNotes: 'La carpeta o el format de data de Notes diàries apunta a un lloc on no es poden desar notes.',
+	moonPhases: ['Lluna nova', 'Lluna creixent', 'Quart creixent', 'Gibosa creixent', 'Lluna plena', 'Gibosa minvant', 'Quart minvant', 'Lluna minvant'],
+	showGregorianName: 'Mostra els dies del gregorià',
+	showGregorianDesc: 'Al panell del calendari: el dia gregorià en petit sota cada dia.',
+	showMoonName: 'Mostra les fases de la lluna',
+	showMoonDesc: 'Al panell del calendari: la fase del dia seleccionat i les quatre fases principals al seu dia. Es calculen al teu aparell.',
+	hemisphereName: 'Hemisferi',
+	hemisphereDesc: 'Dibuixa la lluna tal com la veus.',
+	north: 'Nord',
+	south: 'Sud',
 };
 
 const es: Strings = {
@@ -178,6 +206,15 @@ const es: Strings = {
 	dailyNotesDisabled: 'Activa el complemento principal Notas diarias para abrir notas desde el calendario.',
 	createFailed: 'No se ha podido crear la nota diaria.',
 	invalidDailyNotes: 'La carpeta o el formato de fecha de Notas diarias apunta a un lugar donde no se pueden guardar notas.',
+	moonPhases: ['Luna nueva', 'Luna creciente', 'Cuarto creciente', 'Gibosa creciente', 'Luna llena', 'Gibosa menguante', 'Cuarto menguante', 'Luna menguante'],
+	showGregorianName: 'Mostrar los días del gregoriano',
+	showGregorianDesc: 'En el panel del calendario: el día gregoriano en pequeño bajo cada día.',
+	showMoonName: 'Mostrar las fases de la luna',
+	showMoonDesc: 'En el panel del calendario: la fase del día seleccionado y las cuatro fases principales en su día. Se calculan en tu dispositivo.',
+	hemisphereName: 'Hemisferio',
+	hemisphereDesc: 'Dibuja la luna tal como la ves.',
+	north: 'Norte',
+	south: 'Sur',
 };
 
 /** Strings for an Obsidian language code, falling back to English. */

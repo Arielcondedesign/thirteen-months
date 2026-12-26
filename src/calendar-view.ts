@@ -3,12 +3,23 @@ import { dayKey, followToday, IfcMonth, monthDays, monthOf, moveByKey, shiftMont
 import { createDailyNote, dailyNotePath, DailyNotesConfig, getDailyNoteDate, getDailyNotesConfig } from './daily-notes';
 import { GregorianDate, toIfc } from './ifc';
 import type IfcDatePlugin from './main';
+import { isMirrored, litPath, MoonPhase, moonPhaseOn } from './moon';
 
 export const CALENDAR_VIEW = 'ifc-calendar';
 
 /** Obsidian closes a tooltip on `pointerout`; losing focus or being removed is not enough. It expects a MouseEvent. */
 function hideTooltip(element: Element): void {
 	element.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: element.doc.body }));
+}
+
+/** Decorative: the phase is always also written out for screen readers. */
+function moonIcon(parent: HTMLElement, phase: MoonPhase, mirrored: boolean): void {
+	const icon = parent.createSvg('svg', { cls: 'ifc-moon-icon', attr: { viewBox: '-10 -10 20 20', 'aria-hidden': 'true' } });
+	icon.createSvg('circle', { cls: 'ifc-moon-disc', attr: { r: '9' } });
+	const path = litPath(phase);
+	if (!path) return;
+	const lit = icon.createSvg('path', { cls: 'ifc-moon-lit', attr: { d: path } });
+	if (mirrored) lit.setAttr('transform', 'scale(-1 1)');
 }
 
 /** Makes element ids unique across panels. */
@@ -108,7 +119,8 @@ export class CalendarView extends ItemView {
 				.filter((date) => config && this.noteFile(config, date))
 				.map(dayKey),
 		);
-		const signature = JSON.stringify([dayKey(this.now), this.shown, [...notes]]);
+		const { showGregorian, showMoon, hemisphere } = this.plugin.settings;
+		const signature = JSON.stringify([dayKey(this.now), this.shown, [...notes], showGregorian, showMoon, hemisphere]);
 		if (signature === this.gridSignature) return;
 		this.gridSignature = signature;
 
@@ -182,7 +194,8 @@ export class CalendarView extends ItemView {
 		const config = getDailyNotesConfig(this.app);
 		const usable = config !== null && dailyNotePath(config, summary.date) !== null;
 		const exists = config !== null && this.noteFile(config, summary.date) !== null;
-		const signature = JSON.stringify([summary, config !== null, usable, exists]);
+		const { showMoon, hemisphere } = this.plugin.settings;
+		const signature = JSON.stringify([summary, config !== null, usable, exists, showMoon, hemisphere]);
 		if (signature === this.headerSignature) return;
 		this.headerSignature = signature;
 
@@ -195,6 +208,12 @@ export class CalendarView extends ItemView {
 		const real = strings.weekdays[new Date(date.year, date.month - 1, date.day).getDay()] ?? '';
 		header.createDiv({ cls: 'ifc-muted', text: strings.gregorian(`${real}, ${this.fullGregorian(date)}`) });
 		header.createDiv({ cls: 'ifc-distance', text: strings.relativeDay(distance) });
+		if (showMoon) {
+			const phase = moonPhaseOn(date);
+			const moon = header.createDiv({ cls: 'ifc-moon' });
+			moonIcon(moon, phase, isMirrored(phase, hemisphere));
+			moon.createSpan({ text: strings.moonPhases[phase] ?? '' });
+		}
 
 		const row = header.createDiv({ cls: 'ifc-progress-row' });
 		const bar = row.createDiv({
@@ -269,6 +288,7 @@ export class CalendarView extends ItemView {
 			cls: 'ifc-grid',
 			attr: { role: 'grid', 'aria-label': `${strings.months[this.shown.month - 1] ?? ''} ${this.shown.year}` },
 		});
+		grid.toggleClass('is-compact', !this.plugin.settings.showGregorian);
 		const header = grid.createDiv({ cls: 'ifc-week', attr: { role: 'row' } });
 		strings.shortWeekdays.forEach((short, index) => {
 			header.createDiv({
@@ -291,11 +311,17 @@ export class CalendarView extends ItemView {
 		const key = dayKey(date);
 		const isToday = key === dayKey(this.now);
 		const { weekday, name } = this.describe(date);
+		const { showGregorian, showMoon, hemisphere } = this.plugin.settings;
+		// The grid only marks the four main phases, which have even numbers.
+		const phase = showMoon ? moonPhaseOn(date) : null;
+		const mainPhase = phase !== null && phase % 2 === 0 ? phase : null;
+		const moonName = mainPhase === null ? '' : (strings.moonPhases[mainPhase] ?? '');
 		const label = [
 			weekday ? `${weekday}, ${name}` : name,
 			strings.gregorian(this.fullGregorian(date)),
 			isToday ? strings.today : '',
 			notes.has(key) ? strings.hasNote : '',
+			moonName,
 			strings.ofYear(strings.percent(yearProgress(date).percent)),
 		];
 
@@ -313,12 +339,16 @@ export class CalendarView extends ItemView {
 
 		if (ifc.kind === 'day') {
 			button.createSpan({ cls: 'ifc-day-number', text: String(ifc.day) });
-			button.createSpan({ cls: 'ifc-day-gregorian', text: String(date.day) });
+			// When hidden, the full Gregorian date is still in the accessible name.
+			if (showGregorian) button.createSpan({ cls: 'ifc-day-gregorian', text: String(date.day) });
 		} else {
 			button.createSpan({ cls: 'ifc-day-number', text: ifc.kind === 'leap-day' ? strings.leapDay : strings.yearDay });
 			button.createSpan({ cls: 'ifc-day-gregorian', text: this.shortGregorian(date) });
 		}
-		button.createSpan({ cls: 'ifc-dot' }).toggleClass('is-empty', !notes.has(key));
+		// With the moon on, every day keeps room for it so that rows stay level.
+		const marks = showMoon ? button.createSpan({ cls: 'ifc-marks' }) : button;
+		marks.createSpan({ cls: 'ifc-dot' }).toggleClass('is-empty', !notes.has(key));
+		if (mainPhase !== null) moonIcon(marks, mainPhase, isMirrored(mainPhase, hemisphere));
 		cell.createSpan({
 			cls: 'ifc-hidden',
 			text: label.filter(Boolean).join(', '),
@@ -326,7 +356,7 @@ export class CalendarView extends ItemView {
 		});
 
 		// The tooltip uses aria-label; the accessible name comes from aria-labelledby.
-		const tooltip = strings.ofYear(strings.percent(yearProgress(date).percent));
+		const tooltip = [strings.ofYear(strings.percent(yearProgress(date).percent)), moonName].filter(Boolean).join(' · ');
 		setTooltip(button, tooltip);
 		button.addEventListener('focus', () => {
 			if (button.matches(':focus-visible')) displayTooltip(button, tooltip);
